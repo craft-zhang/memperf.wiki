@@ -30,13 +30,15 @@ Multi-threaded BLIS performance on the big and LITTLE clusters：
 Cortex-A15 cluster attain
 a peak performance of 9.6 GFLOPS. For the Cortex-A7 cluster, the peak performance is close to 2.4 GFLOPS, also attained with four cores.
 
-Architecture-Oblivious BLIS gemm on the big.LITTLE SoC
+Architecture-Oblivious BLIS gemm on the big.LITTLE SoC：
 BLIS的默认方法，有两个缺点：
 * 静态分配任务在不同的core上，在非对称体系结构上负载不均衡。
 * loop stride为常量。
+
 实验：
 * 粗粒度，cluster间并行，loop1或loop3（考虑到没有L3）都是好的候选策略。
 * 细粒度，cluster内并行，loop4和loop5对于shared L2都是好的选择。
+
 静态cache-awared非对称并行方法
 创建8条线程，绑定至对应的core上，8条线程的mc、kc相同。结果不是很理想。
 优化1粗粒度按峰值划分比例；优化2不同的cluster分别使用自己设置好的最有mc、kc效果更好。
