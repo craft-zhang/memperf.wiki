@@ -1,0 +1,13 @@
+摘要：
+非对称多核处理器，共享相同的指令集架构，微架构不同。本文实现大小核ARM上的GEMM。
+
+相关工作：
+分为两部分实验性评估性能与能效比与异构平台GEMM计算的负载分配策略。本文提出基于BLIS的非对称多核。
+
+多线程GEMM---BLIS的实现：
+按照GotoBALS的方式，C+=A·B rank-1-update，基于一个基于simd assembly代码实现的micro kernel做五级循环，packing程序由C代码实现。BLIS可以选择运行时选择五级循环中任意一级做并行来适应不同的体系结构。
+loop5: 不同的线程执行不同的micro-kernel实例，每个L1 cache要有的相同nr*kc的B panel，并行数量mc/mr，适用于mc较大为几百的情况。
+loop4：不同线程公用L2 cache中的mc*kc的A panel，循环的时间可以分摊packing A panel，以及搬运至L2的开销，并行数量nc/nr，nc在大多数架构上可以达到几千的大小。
+loop3：不同的线程分别packing A panel到L2 cache，并行数量由m决定，一般是shared L2 cache，所以要按照并行度减小panel A的大小。然而减小mc等同于在loop5并行。
+loop2：不推荐，不同线程一起更新C，需要增加避免竞争的机制。
+loop1: 从数据共享的角度看，适合于多socket系统，每个cpu有独占的L3.
