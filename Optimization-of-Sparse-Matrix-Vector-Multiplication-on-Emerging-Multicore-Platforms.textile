@@ -4,3 +4,9 @@ Samuel Williams
 1. 简介
 量化评估出当并行度增加时，哪一级存储的带宽成为主要瓶颈，提出几个减小带宽需求的算法。
 2. 
+3.
+4. SPMV OPTIMIZATIONS
+* low-level code optimizations
+* data structure optimizations (including the requisite code transformations)
+* parallelization optimizations
+
